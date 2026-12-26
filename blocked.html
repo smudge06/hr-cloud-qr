@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<div class="card center"><h1 class="bad">Attendance not accepted</h1><p>{{reason}}</p><p class="muted">Connection IP seen by server: {{current_ip}}</p><a class="btn" href="{{url_for('employee_home')}}">Back to employee page</a></div>{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block body %}
+<h1>Attendance report & corrections</h1>
+<div class="card">
+  <form method="get"><label>Date</label><input class="field" type="date" name="date" value="{{day.isoformat()}}"><button class="btn">View</button></form>
+  <table><tr><th>Employee</th><th>Code</th><th>Check in</th><th>Check out</th><th>Correction</th></tr>
+  {% for r in rows %}<tr>
+    <td>{{r.employee.name}}</td><td>{{r.employee.code}}</td>
+    <td>{{r.check_in.strftime('%I:%M %p') if r.check_in else '—'}}</td>
+    <td>{{r.check_out.strftime('%I:%M %p') if r.check_out else '—'}}</td>
+    <td>
+      <details><summary>Correct record</summary>
+        <form method="post" action="{{url_for('correct_attendance',attendance_id=r.id)}}" style="min-width:230px;margin-top:10px">
+          <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+          <label>Check-in</label><input class="field" type="datetime-local" name="check_in" value="{{r.check_in.strftime('%Y-%m-%dT%H:%M') if r.check_in else ''}}" required>
+          <label>Check-out (leave blank if not checked out)</label><input class="field" type="datetime-local" name="check_out" value="{{r.check_out.strftime('%Y-%m-%dT%H:%M') if r.check_out else ''}}">
+          <label>Reason for correction</label><input class="field" name="reason" minlength="5" maxlength="500" required placeholder="Example: employee forgot to scan">
+          <button class="btn green">Save correction</button>
+        </form>
+      </details>
+    </td>
+  </tr>{% else %}<tr><td colspan="5">No attendance records for this date.</td></tr>{% endfor %}</table>
+</div>
+<div class="card">
+  <h2>Add missed attendance manually</h2>
+  <p class="muted">Use only when an employee missed scanning. The reason and admin identity are recorded in the audit log.</p>
+  <form method="post" action="{{url_for('manual_attendance')}}">
+    <input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>Employee</label><select class="field" name="employee_id" required><option value="">Choose employee</option>{% for p in people %}<option value="{{p.id}}">{{p.name}} ({{p.code}})</option>{% endfor %}</select>
+    <label>Work date</label><input class="field" type="date" name="work_date" value="{{day.isoformat()}}" required>
+    <label>Check-in time</label><input class="field" type="datetime-local" name="check_in" value="{{day.isoformat()}}T09:00" required>
+    <label>Check-out time (optional)</label><input class="field" type="datetime-local" name="check_out">
+    <label>Reason for manual entry</label><input class="field" name="reason" minlength="5" maxlength="500" required placeholder="Example: approved manual entry after device issue">
+    <button class="btn green">Add manual attendance</button>
+  </form>
+</div>
+<div class="card">
+  <h2>Admin audit history for {{day}}</h2>
+  <table><tr><th>Time</th><th>Employee</th><th>Action</th><th>Old values</th><th>New values</th><th>Reason</th><th>Admin</th></tr>
+  {% for a in audits %}<tr><td>{{a.created_at.strftime('%I:%M:%S %p')}}</td><td>{{a.employee.name}}</td><td>{{a.action}}</td><td>{{a.old_values}}</td><td>{{a.new_values}}</td><td>{{a.reason}}</td><td>{{a.admin.code}}</td></tr>{% else %}<tr><td colspan="7">No admin changes for this date.</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}
