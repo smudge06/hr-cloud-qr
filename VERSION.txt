@@ -1,0 +1,4 @@
+STITCHUPS HR Cloud QR
+Version: 1.3
+Build: security throttling refinement + admin attendance correction/audit + future-date and day-shift time validation
+Timezone default: Asia/Kolkata
