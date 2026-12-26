@@ -1,4 +1,4 @@
-STITCHUPS HR Cloud QR
+HR Cloud QR
 
 Cloud-Based Employee Attendance Management System
 
@@ -12,7 +12,7 @@ Developer: Mohammed Hafid K
 
 Overview
 
-STITCHUPS HR Cloud QR is a cloud-ready employee attendance management system developed to digitize and streamline workplace attendance operations.
+HR Cloud QR is a cloud-ready employee attendance management system developed to digitize and streamline workplace attendance operations.
 
 The application uses rotating QR codes, employee login authentication and public IP verification to restrict attendance confirmation to approved office networks.
 
